@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero Waste Schools — AI Food Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(145deg,#dff0d4 0%,#e8f4e0 40%,#f0f7eb 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px 16px 56px;}
+
+/* ── Device ── */
+.device{width:345px;background:#0d0d0d;border-radius:56px;padding:10px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.06) inset;}
+.notch-bar{height:38px;display:flex;align-items:center;justify-content:center;}
+.di{background:#000;width:118px;height:30px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.di-cam{width:10px;height:10px;border-radius:50%;background:#181818;border:1.5px solid #222;}
+.di-dot{width:6px;height:6px;border-radius:50%;background:#0d2a0d;}
+.screen-wrap{background:#f4f9f0;border-radius:44px;overflow:hidden;height:710px;position:relative;}
+.pill-bar{height:12px;display:flex;align-items:center;justify-content:center;}
+.pill{width:116px;height:5px;background:#2a2a2a;border-radius:3px;}
+
+/* ── Status bar ── */
+.sb{padding:10px 22px 0;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.sb-time{font-size:15px;font-weight:700;color:#111;font-variant-numeric:tabular-nums;}
+.sb-icons{display:flex;gap:5px;align-items:center;}
+.sig{width:17px;height:12px;display:flex;align-items:flex-end;gap:1.5px;}
+.sig span{background:#111;border-radius:1px;width:3px;}
+.bat{width:23px;height:12px;border:1.5px solid #111;border-radius:3px;position:relative;padding:1.5px;}
+.bat-fill{background:#111;height:100%;border-radius:1px;width:75%;}
+.bat::after{content:'';position:absolute;right:-5px;top:3px;width:2.5px;height:5px;background:#111;border-radius:0 1px 1px 0;}
+
+/* ── Screens ── */
+.screen{position:absolute;top:0;left:0;width:100%;height:100%;background:#f4f9f0;display:none;flex-direction:column;overflow:hidden;transition:opacity .15s;}
+.screen.active{display:flex;}
+.sc{flex:1;overflow-y:auto;padding-bottom:6px;}
+.sc::-webkit-scrollbar{display:none;}
+
+/* ── Tab bar ── */
+.tabs{flex-shrink:0;display:flex;background:#fff;border-top:.5px solid #cfe8b4;padding:8px 0 18px;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:none;background:transparent;padding:0;}
+.tab i{font-size:22px;color:#a8c990;}
+.tab.on i{color:#2e5c0a;}
+.tab span{font-size:9px;color:#a8c990;font-weight:500;}
+.tab.on span{color:#2e5c0a;font-weight:700;}
+
+/* ── Typography helpers ── */
+.chip{font-size:11px;color:#1e4a08;font-weight:700;background:#d8f0be;display:inline-block;padding:4px 12px;border-radius:20px;margin-bottom:8px;}
+.pg-title{font-size:22px;font-weight:700;color:#162b06;letter-spacing:-.3px;}
+.pg-sub{font-size:12px;color:#6a9560;margin-top:2px;}
+.sec-label{padding:10px 18px 6px;font-size:12px;font-weight:700;color:#2e5c0a;letter-spacing:.04em;text-transform:uppercase;}
+.ph{padding:14px 18px 10px;}
+
+/* ── Cards ── */
+.card{background:#fff;border-radius:18px;border:.5px solid #cfe8b4;box-shadow:0 1px 6px rgba(0,0,0,.04);}
+
+/* ── AI Banner ── */
+.ai-banner{margin:0 16px 14px;background:linear-gradient(135deg,#274f08,#1a8c60);border-radius:20px;padding:16px 18px;cursor:pointer;transition:opacity .15s;}
+.ai-banner:active{opacity:.88;}
+.ai-tag{font-size:10px;color:#9fdb6a;font-weight:800;letter-spacing:.07em;margin-bottom:5px;}
+.ai-text{font-size:13px;color:#e4f5cc;line-height:1.6;}
+.ai-cta{margin-top:10px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 13px;font-size:11px;color:#b8e88a;font-weight:700;}
+
+/* ── Menu cards ── */
+.menu-list{padding:0 16px;display:flex;flex-direction:column;gap:10px;}
+.menu-card{background:#fff;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:.5px solid #cfe8b4;cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:0 1px 5px rgba(0,0,0,.04);}
+.menu-card:active{transform:scale(.97);box-shadow:none;}
+.food-ico{width:50px;height:50px;border-radius:14px;background:#eaf5da;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.food-name{font-size:14px;font-weight:700;color:#162b06;}
+.food-meta{font-size:11px;color:#6a9560;margin-top:2px;}
+.tag{font-size:10px;padding:4px 10px;border-radius:20px;font-weight:700;white-space:nowrap;}
+.t-pop{background:#feebd4;color:#7a3d06;}
+.t-ai{background:#eeecff;color:#3a30a0;}
+.t-eco{background:#dff0d4;color:#1e4a08;}
+
+/* ── Week calendar strip ── */
+.week-strip{padding:0 16px 14px;display:flex;gap:6px;}
+.day-cell{flex:1;background:#fff;border-radius:12px;border:.5px solid #cfe8b4;display:flex;flex-direction:column;align-items:center;padding:7px 2px;cursor:pointer;transition:all .15s;position:relative;}
+.day-cell.has-order{background:#dff0d4;border-color:#7ac94a;}
+.day-cell.today{border-color:#2e5c0a;border-width:1.5px;}
+.day-cell .dc-day{font-size:9px;color:#6a9560;font-weight:600;}
+.day-cell .dc-date{font-size:14px;font-weight:700;color:#162b06;margin:2px 0;}
+.day-cell .dc-dot{width:7px;height:7px;border-radius:50%;background:#2e5c0a;}
+.day-cell .dc-empty{width:7px;height:7px;border-radius:50%;background:#cfe8b4;}
+.day-cell.today .dc-day{color:#2e5c0a;}
+
+/* ── Summary row ── */
+.summary-bar{margin:0 16px 12px;background:#dff0d4;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;}
+.sb-txt{font-size:12px;color:#1e4a08;font-weight:600;}
+.sb-count{font-size:12px;color:#2e5c0a;font-weight:700;background:#fff;padding:3px 10px;border-radius:20px;}
+
+/* ── Portion modal ── */
+.modal-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.52);display:none;align-items:flex-end;z-index:20;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:#fff;border-radius:28px 28px 0 0;width:100%;padding:20px 20px 30px;max-height:90%;}
+.modal-handle{width:42px;height:5px;background:#e0ecd4;border-radius:3px;margin:0 auto 18px;}
+.modal-title{font-size:18px;font-weight:700;color:#162b06;margin-bottom:3px;}
+.modal-sub{font-size:12px;color:#6a9560;margin-bottom:18px;}
+.p-label{font-size:12px;color:#2e5c0a;font-weight:700;margin-bottom:9px;}
+.p-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px;}
+
+/* IMPROVED portion buttons */
+.p-btn{padding:11px 4px 9px;border-radius:14px;border:1.5px solid #d8e8c8;background:#f8fbf5;cursor:pointer;text-align:center;transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.p-btn .pb-main{font-size:13px;font-weight:600;color:#8aaa78;transition:color .18s;}
+.p-btn .pb-sub{font-size:9px;color:#b0c8a0;transition:color .18s;font-weight:500;}
+.p-btn.sel{border-color:#2e5c0a;background:#ecf7e0;box-shadow:0 0 0 2px rgba(46,92,10,.12);}
+.p-btn.sel .pb-main{color:#1a3806;font-weight:800;}
+.p-btn.sel .pb-sub{color:#4a7a22;}
+.p-btn:hover:not(.sel){background:#f0f8e8;border-color:#b8d89a;}
+.modal-confirm{width:100%;padding:14px;background:#2e5c0a;border:none;border-radius:16px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s;margin-top:4px;}
+.modal-confirm:active{opacity:.85;}
+
+/* ── Donut charts ── */
+.donut-row{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.donut-card{background:#fff;border-radius:18px;padding:14px;border:.5px solid #cfe8b4;display:flex;flex-direction:column;align-items:center;}
+.donut-sub{font-size:11px;color:#6a9560;margin-top:5px;}
+.donut-val{font-size:14px;font-weight:700;color:#162b06;}
+.macro-row{padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.macro-card{background:#fff;border-radius:15px;padding:10px 8px;border:.5px solid #cfe8b4;text-align:center;}
+.macro-val{font-size:15px;font-weight:700;color:#162b06;}
+.macro-lbl{font-size:10px;color:#6a9560;margin-top:2px;}
+.macro-bar{height:4px;border-radius:2px;margin-top:5px;}
+
+/* ── Insight card ── */
+.insight{margin:0 16px 12px;background:#eeecff;border-radius:16px;padding:12px 14px;}
+.insight-t{font-size:12px;font-weight:700;color:#3a30a0;display:flex;align-items:center;gap:5px;}
+.insight-b{font-size:12px;color:#5048c0;line-height:1.6;margin-top:4px;}
+
+/* ── Parent mode ── */
+.parent-block{margin:0 16px 12px;}
+.parent-toggle-card{background:#fff;border-radius:18px;border:.5px solid #cfe8b4;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.toggle-track{width:50px;height:28px;border-radius:14px;background:#cfe8b4;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0;}
+.toggle-track.on{background:#2e5c0a;}
+.toggle-thumb{width:22px;height:22px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:left .22s;box-shadow:0 1px 4px rgba(0,0,0,.18);}
+.toggle-track.on .toggle-thumb{left:25px;}
+
+/* locked / unlocked state */
+.parent-content{opacity:.38;pointer-events:none;transition:opacity .3s;filter:blur(1px);}
+.parent-content.unlocked{opacity:1;pointer-events:all;filter:none;}
+.pw-prompt{background:#fff;border-radius:16px;border:.5px solid #ffd4b4;padding:13px 16px;margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.pw-input{flex:1;border:1.5px solid #cfe8b4;border-radius:10px;padding:8px 12px;font-size:14px;font-family:'DM Mono',monospace;outline:none;background:#f8fbf5;color:#162b06;letter-spacing:.2em;}
+.pw-input:focus{border-color:#2e5c0a;}
+.pw-btn{background:#2e5c0a;color:#fff;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;}
+.pw-err{font-size:11px;color:#c0392b;margin-top:4px;display:none;}
+.parent-report{background:#dff0d4;border-radius:14px;padding:12px 14px;margin-bottom:10px;}
+.allergy-chip{display:inline-block;background:#ffebeb;color:#7a1f1f;font-size:10px;padding:4px 12px;border-radius:20px;font-weight:700;margin:3px 3px 0 0;cursor:pointer;}
+.add-allergy-btn{display:inline-flex;align-items:center;gap:3px;background:#eaf5da;color:#2e5c0a;font-size:10px;padding:4px 10px;border-radius:20px;font-weight:700;margin:3px 3px 0 0;border:none;cursor:pointer;}
+
+/* ── Impact ── */
+.ring-wrap{padding:14px 16px;display:flex;flex-direction:column;align-items:center;}
+.ring-sub{font-size:13px;color:#1e4a08;text-align:center;margin-top:8px;font-weight:700;line-height:1.4;}
+.stats-row{padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.stat-card{background:#fff;border-radius:15px;padding:10px 6px;border:.5px solid #cfe8b4;text-align:center;}
+.stat-num{font-size:16px;font-weight:700;color:#162b06;}
+.stat-lbl{font-size:10px;color:#6a9560;margin-top:2px;line-height:1.3;}
+
+/* period toggle */
+.period-toggle{margin:0 16px 12px;background:#fff;border-radius:14px;border:.5px solid #cfe8b4;display:grid;grid-template-columns:1fr 1fr 1fr;overflow:hidden;}
+.period-btn{padding:9px 0;text-align:center;font-size:12px;font-weight:700;color:#6a9560;cursor:pointer;border:none;background:transparent;transition:all .15s;}
+.period-btn.on{background:#2e5c0a;color:#fff;}
+
+.bar-section{padding:0 16px;margin-bottom:12px;}
+.bar-row-item{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.bar-day{font-size:11px;color:#6a9560;width:36px;flex-shrink:0;}
+.bar-bg{flex:1;height:10px;background:#d4e8b4;border-radius:5px;overflow:hidden;}
+.bar-fill{height:100%;background:#2e5c0a;border-radius:5px;}
+.bar-pct{font-size:11px;color:#1e4a08;font-weight:700;width:36px;text-align:right;}
+.bar-baht{font-size:10px;color:#6a9560;width:42px;text-align:right;}
+
+.impact-card{margin:0 16px 12px;background:#dff0d4;border-radius:18px;padding:14px 16px;}
+.impact-num{font-size:26px;font-weight:700;color:#1e4a08;letter-spacing:-.5px;}
+.impact-desc{font-size:12px;color:#2e5c0a;line-height:1.6;margin-top:4px;}
+.saving-row{margin:0 16px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.saving-card{background:#fff;border-radius:16px;border:.5px solid #cfe8b4;padding:12px 14px;}
+.saving-num{font-size:18px;font-weight:700;color:#162b06;}
+.saving-lbl{font-size:10px;color:#6a9560;margin-top:2px;}
+
+/* ── QR Screen ── */
+.qr-page{display:flex;flex-direction:column;align-items:center;padding:16px 20px 28px;}
+.back-btn{align-self:flex-start;background:transparent;border:none;cursor:pointer;font-size:13px;color:#2e5c0a;display:flex;align-items:center;gap:4px;margin-bottom:14px;font-weight:700;padding:0;}
+.qr-ok{font-size:13px;color:#2e5c0a;font-weight:800;margin-bottom:4px;}
+.qr-food{font-size:21px;font-weight:700;color:#162b06;margin-bottom:3px;text-align:center;}
+.qr-hint{font-size:12px;color:#6a9560;margin-bottom:16px;}
+.qr-box{width:164px;height:164px;background:#162b06;border-radius:16px;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);gap:2.5px;padding:12px;margin-bottom:14px;}
+.qc{border-radius:1.5px;}.qd{background:#fff;}.ql{background:#162b06;}
+.order-sum{width:100%;background:#fff;border-radius:18px;padding:14px 16px;border:.5px solid #cfe8b4;margin-bottom:14px;}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:#162b06;padding:5px 0;border-bottom:.5px solid #eaf5da;}
+.sum-row:last-child{border-bottom:none;}
+.sum-row span:last-child{color:#2e5c0a;font-weight:700;}
+.exp-badge{background:#dff0d4;border-radius:12px;padding:10px 20px;font-size:12px;color:#1e4a08;font-weight:700;text-align:center;}
+.sim-btn{width:100%;padding:14px;background:#2e5c0a;border:none;border-radius:16px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:16px;}
+.sim-btn:active{opacity:.85;}
+
+/* ── Post-meal ── */
+.post-page{padding:22px 20px;display:flex;flex-direction:column;align-items:center;}
+.xp-wrap{width:100%;background:#d4e8b4;border-radius:12px;height:14px;overflow:hidden;margin:12px 0 4px;}
+.xp-fill{height:100%;background:#2e5c0a;border-radius:12px;}
+.lv-badge{background:#2e5c0a;border-radius:50%;width:92px;height:92px;display:flex;align-items:center;justify-content:center;flex-direction:column;margin:10px 0;}
+.lv-label{font-size:11px;color:#9fdb6a;font-weight:700;}
+.lv-num{font-size:30px;font-weight:700;color:#fff;line-height:1;}
+.nb-row{display:flex;gap:10px;margin:14px 0;}
+.nb{background:#fff;border:2px solid #7ac94a;border-radius:18px;padding:13px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.nb-icon{font-size:30px;}
+.nb-lbl{font-size:11px;font-weight:700;color:#1e4a08;}
+.nb-pill{font-size:10px;background:#eeecff;color:#3a30a0;padding:3px 9px;border-radius:8px;font-weight:700;}
+.impact-mini{width:100%;background:#dff0d4;border-radius:18px;padding:14px 16px;margin-top:8px;}
+.back-home{width:100%;padding:14px;background:#2e5c0a;border:none;border-radius:16px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px;}
+
+/* ── Kitchen ── */
+.kit-header-card{margin:0 16px 12px;background:#2e5c0a;border-radius:18px;padding:14px 16px;}
+.kit-header-card .kh-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:2px;}
+.kit-header-card .kh-sub{font-size:12px;color:#9fdb6a;}
+.kit-week-nav{margin:0 16px 12px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;border:.5px solid #cfe8b4;padding:10px 14px;}
+.kit-week-nav span{font-size:13px;font-weight:700;color:#162b06;}
+.nav-arr{background:transparent;border:.5px solid #cfe8b4;border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#2e5c0a;}
+.kit-day-tabs{padding:0 16px;display:flex;gap:6px;margin-bottom:12px;}
+.kit-day{flex:1;background:#fff;border-radius:12px;border:.5px solid #cfe8b4;padding:8px 4px;text-align:center;cursor:pointer;transition:all .15s;}
+.kit-day.active{background:#2e5c0a;border-color:#2e5c0a;}
+.kit-day .kd-name{font-size:10px;font-weight:700;color:#6a9560;}
+.kit-day.active .kd-name{color:#9fdb6a;}
+.kit-day .kd-date{font-size:12px;font-weight:700;color:#162b06;margin-top:1px;}
+.kit-day.active .kd-date{color:#fff;}
+.kt-wrap{padding:0 16px;margin-bottom:12px;}
+.kt-h{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4px;padding:8px 10px;background:#dff0d4;border-radius:14px 14px 0 0;}
+.kt-th{font-size:10px;color:#1e4a08;font-weight:800;}
+.kt-r{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4px;padding:9px 10px;background:#fff;border-bottom:.5px solid #eaf5da;}
+.kt-td{font-size:11px;color:#162b06;}
+.kt-qty{background:#dff0d4;color:#1e4a08;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:700;display:inline-block;}
+.kt-tot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4px;padding:8px 10px;background:#dff0d4;border-radius:0 0 14px 14px;}
+.kt-tot-lbl{font-size:11px;font-weight:800;color:#1e4a08;}
+.mat-list{padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.mat-item{background:#fff;border-radius:14px;border:.5px solid #cfe8b4;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;}
+.mat-name{font-size:13px;font-weight:600;color:#162b06;}
+.mat-qty{font-size:15px;font-weight:700;color:#1e4a08;}
+.mat-note{font-size:10px;color:#6a9560;margin-top:1px;}
+
+/* ── Page indicator ── */
+.pg-indicator{margin-bottom:14px;background:rgba(255,255,255,.7);border:1px solid #cfe8b4;border-radius:12px;padding:7px 18px;font-size:12px;color:#2e5c0a;font-weight:700;text-align:center;max-width:345px;width:100%;backdrop-filter:blur(4px);}
+
+/* password overlay */
+.pw-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;}
+.pw-overlay.show{display:flex;}
+.pw-box{background:#fff;border-radius:22px;padding:24px 22px;width:84%;max-width:290px;}
+.pw-box-title{font-size:16px;font-weight:700;color:#162b06;margin-bottom:4px;}
+.pw-box-sub{font-size:12px;color:#6a9560;margin-bottom:14px;}
+.pw-field{width:100%;border:1.5px solid #cfe8b4;border-radius:12px;padding:11px 14px;font-size:16px;font-family:'DM Mono',monospace;outline:none;background:#f8fbf5;color:#162b06;letter-spacing:.25em;margin-bottom:8px;}
+.pw-field:focus{border-color:#2e5c0a;}
+.pw-err-msg{font-size:11px;color:#c0392b;min-height:16px;margin-bottom:8px;}
+.pw-row{display:flex;gap:8px;}
+.pw-cancel{flex:1;padding:11px;border:1.5px solid #cfe8b4;border-radius:12px;background:#fff;font-size:13px;font-weight:700;color:#6a9560;cursor:pointer;}
+.pw-ok{flex:2;padding:11px;background:#2e5c0a;border:none;border-radius:12px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="pg-indicator" id="breadcrumb">Home — Select today's menu</div>
+
+<div class="device">
+  <div class="notch-bar"><div class="di"><div class="di-cam"></div><div class="di-dot"></div></div></div>
+  <div class="screen-wrap">
+
+  <!-- ═══════════════════════════════ SCREEN: HOME ═══════════════════════════════ -->
+  <div id="s-home" class="screen active">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sig"><span style="height:3px"></span><span style="height:5px"></span><span style="height:7px"></span><span style="height:9px"></span></div><i class="ti ti-wifi" style="font-size:14px;color:#111;"></i><div class="bat"><div class="bat-fill"></div></div></div></div>
+    <div class="sc">
+      <div class="ph"><div class="chip">Good morning, Min 👋</div><div class="pg-title">What's for lunch?</div><div class="pg-sub">Monday, May 19 · Tap a day to pre-order</div></div>
+
+      <!-- Week calendar strip -->
+      <div class="week-strip">
+        <div class="day-cell today" onclick="selectDay(this,'Mon')"><div class="dc-day">MON</div><div class="dc-date">19</div><div class="dc-dot"></div></div>
+        <div class="day-cell has-order" onclick="selectDay(this,'Tue')"><div class="dc-day">TUE</div><div class="dc-date">20</div><div class="dc-dot"></div></div>
+        <div class="day-cell" onclick="selectDay(this,'Wed')"><div class="dc-day">WED</div><div class="dc-date">21</div><div class="dc-empty"></div></div>
+        <div class="day-cell has-order" onclick="selectDay(this,'Thu')"><div class="dc-day">THU</div><div class="dc-date">22</div><div class="dc-dot"></div></div>
+        <div class="day-cell" onclick="selectDay(this,'Fri')"><div class="dc-day">FRI</div><div class="dc-date">23</div><div class="dc-empty"></div></div>
+      </div>
+
+      <!-- Summary bar -->
+      <div class="summary-bar">
+        <span class="sb-txt">📋 Pre-orders this week</span>
+        <span class="sb-count" id="order-count">3 / 5 days</span>
+      </div>
+
+      <div class="ai-banner" onclick="goTo('s-nutrition')">
+        <div class="ai-tag">✦ AI RECOMMENDATION</div>
+        <div class="ai-text">Try Stir-Fried Mixed Vegetables today! High in Vitamin A — great for your eyes after screen time.</div>
+        <div class="ai-cta"><i class="ti ti-chart-donut" style="font-size:13px;"></i> View nutrition details</div>
+      </div>
+
+      <div class="sec-label" id="menu-day-label">Monday's Menu</div>
+      <div class="menu-list" id="menu-list">
+        <div class="menu-card" onclick="openModal('Basil Pork Rice','420 kcal · Protein 28g')">
+          <div class="food-ico">🍛</div><div style="flex:1;"><div class="food-name">Basil Pork Rice</div><div class="food-meta">420 kcal · Protein 28g</div></div><span class="tag t-pop">🔥 Popular</span>
+        </div>
+        <div class="menu-card" onclick="openModal('Stir-Fried Vegetables','210 kcal · High fiber')">
+          <div class="food-ico">🥦</div><div style="flex:1;"><div class="food-name">Stir-Fried Vegetables</div><div class="food-meta">210 kcal · High fiber</div></div><span class="tag t-ai">✨ AI Pick</span>
+        </div>
+        <div class="menu-card" onclick="openModal('Tofu Clear Soup','180 kcal · Low carb')">
+          <div class="food-ico">🍜</div><div style="flex:1;"><div class="food-name">Tofu Clear Soup</div><div class="food-meta">180 kcal · Low carb</div></div><span class="tag t-eco">🌿 Low Waste</span>
+        </div>
+        <div class="menu-card" onclick="openModal('Fried Rice','380 kcal · Protein 18g')">
+          <div class="food-ico">🍚</div><div style="flex:1;"><div class="food-name">Fried Rice</div><div class="food-meta">380 kcal · Protein 18g</div></div><span class="tag t-eco">🌿 Low Waste</span>
+        </div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" onclick="goTo('s-home')"><i class="ti ti-home"></i><span>Home</span></button>
+      <button class="tab" onclick="goTo('s-nutrition')"><i class="ti ti-chart-donut"></i><span>Nutrition</span></button>
+      <button class="tab" onclick="goTo('s-impact')"><i class="ti ti-leaf"></i><span>Impact</span></button>
+      <button class="tab" onclick="goTo('s-rewards')"><i class="ti ti-trophy"></i><span>Rewards</span></button>
+      <button class="tab" onclick="goTo('s-kitchen')"><i class="ti ti-tools-kitchen-2"></i><span>Kitchen</span></button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SCREEN: NUTRITION ═══════════════════════════════ -->
+  <div id="s-nutrition" class="screen">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sig"><span style="height:3px"></span><span style="height:5px"></span><span style="height:7px"></span><span style="height:9px"></span></div><i class="ti ti-wifi" style="font-size:14px;color:#111;"></i><div class="bat"><div class="bat-fill"></div></div></div></div>
+    <div class="sc">
+      <div class="ph"><div class="pg-title">AI Nutrition</div><div class="pg-sub">Personalized daily analysis</div></div>
+      <div class="donut-row">
+        <div class="donut-card">
+          <svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="34" fill="none" stroke="#dff0d4" stroke-width="12"/><circle cx="45" cy="45" r="34" fill="none" stroke="#2e5c0a" stroke-width="12" stroke-dasharray="148 214" stroke-linecap="round" transform="rotate(-90 45 45)"/><text x="45" y="50" text-anchor="middle" font-size="15" fill="#162b06" font-weight="700" font-family="DM Sans">69%</text></svg>
+          <div class="donut-sub">Calories</div><div class="donut-val">1,240 kcal</div>
+        </div>
+        <div class="donut-card">
+          <svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="34" fill="none" stroke="#dff0d4" stroke-width="12"/><circle cx="45" cy="45" r="34" fill="none" stroke="#1a8c60" stroke-width="12" stroke-dasharray="85 214" stroke-linecap="round" transform="rotate(-90 45 45)"/><text x="45" y="50" text-anchor="middle" font-size="15" fill="#162b06" font-weight="700" font-family="DM Sans">40%</text></svg>
+          <div class="donut-sub">Protein Goal</div><div class="donut-val">42g / 105g</div>
+        </div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-card"><div class="macro-val">42g</div><div class="macro-bar" style="background:#2e5c0a;"></div><div class="macro-lbl">Protein</div></div>
+        <div class="macro-card"><div class="macro-val">160g</div><div class="macro-bar" style="background:#f0a830;"></div><div class="macro-lbl">Carbs</div></div>
+        <div class="macro-card"><div class="macro-val">28g</div><div class="macro-bar" style="background:#e05050;"></div><div class="macro-lbl">Fat</div></div>
+      </div>
+      <div class="insight">
+        <div class="insight-t"><i class="ti ti-brain" style="font-size:14px;"></i> AI Trend Insight</div>
+        <div class="insight-b">You've eaten fewer vegetables than your goal for 3 consecutive days. Try adding greens in tomorrow's order!</div>
+      </div>
+
+      <div class="sec-label">Parent Mode</div>
+      <div class="parent-block">
+        <div class="parent-toggle-card">
+          <div><div style="font-size:14px;font-weight:700;color:#162b06;">Parent Mode</div><div style="font-size:11px;color:#6a9560;" id="parent-status-txt">Locked — requires password</div></div>
+          <div class="toggle-track" id="parent-toggle" onclick="onParentToggle()"><div class="toggle-thumb"></div></div>
+        </div>
+
+        <!-- password hint when locked -->
+        <div id="pw-hint" style="font-size:11px;color:#8aaa78;margin-bottom:10px;padding-left:2px;display:block;">🔒 Toggle on to enter password and unlock parent report</div>
+
+        <!-- Nutrition report (locked by default) -->
+        <div class="parent-content" id="parent-content">
+          <div class="parent-report">
+            <div style="font-size:13px;font-weight:700;color:#1e4a08;margin-bottom:5px;">📊 May nutrition report</div>
+            <div style="font-size:12px;color:#2e5c0a;line-height:1.7;">Ate on <b>18 / 20</b> school days · Avg <b>1,380 kcal/day</b> · Protein avg <b>52g/day</b></div>
+          </div>
+          <div style="margin-bottom:6px;">
+            <div style="font-size:12px;color:#6a9560;margin-bottom:6px;font-weight:600;">⚠️ Allergy Alerts</div>
+            <span class="allergy-chip" onclick="removeAllergy(this)">Peanuts ✕</span>
+            <span class="allergy-chip" onclick="removeAllergy(this)">Seafood ✕</span>
+            <span class="allergy-chip" onclick="removeAllergy(this)">Dairy ✕</span>
+            <button class="add-allergy-btn" onclick="addAllergy()"><i class="ti ti-plus" style="font-size:11px;"></i> Add allergy</button>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+    <div class="tabs">
+      <button class="tab" onclick="goTo('s-home')"><i class="ti ti-home"></i><span>Home</span></button>
+      <button class="tab on" onclick="goTo('s-nutrition')"><i class="ti ti-chart-donut"></i><span>Nutrition</span></button>
+      <button class="tab" onclick="goTo('s-impact')"><i class="ti ti-leaf"></i><span>Impact</span></button>
+      <button class="tab" onclick="goTo('s-rewards')"><i class="ti ti-trophy"></i><span>Rewards</span></button>
+      <button class="tab" onclick="goTo('s-kitchen')"><i class="ti ti-tools-kitchen-2"></i><span>Kitchen</span></button>
+    </div>
+
+    <!-- Password overlay -->
+    <div class="pw-overlay" id="pw-overlay">
+      <div class="pw-box">
+        <div class="pw-box-title">🔐 Parent Mode</div>
+        <div class="pw-box-sub">Enter parent password to unlock report</div>
+        <input class="pw-field" id="pw-field" type="password" placeholder="● ● ● ●" maxlength="4" oninput="clearPwErr()">
+        <div class="pw-err-msg" id="pw-err"></div>
+        <div class="pw-row">
+          <button class="pw-cancel" onclick="cancelPw()">Cancel</button>
+          <button class="pw-ok" onclick="checkPw()">Unlock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SCREEN: IMPACT ═══════════════════════════════ -->
+  <div id="s-impact" class="screen">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sig"><span style="height:3px"></span><span style="height:5px"></span><span style="height:7px"></span><span style="height:9px"></span></div><i class="ti ti-wifi" style="font-size:14px;color:#111;"></i><div class="bat"><div class="bat-fill"></div></div></div></div>
+    <div class="sc">
+      <div class="ph"><div class="pg-title">Zero Waste Impact</div><div class="pg-sub">School-wide sustainability dashboard</div></div>
+
+      <!-- Period toggle -->
+      <div class="period-toggle">
+        <button class="period-btn on" id="p-day" onclick="setPeriod('day')">Today</button>
+        <button class="period-btn" id="p-week" onclick="setPeriod('week')">Weekly</button>
+        <button class="period-btn" id="p-month" onclick="setPeriod('month')">Monthly</button>
+      </div>
+
+      <div class="ring-wrap">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="68" fill="none" stroke="#dff0d4" stroke-width="15"/>
+          <circle cx="85" cy="85" r="68" fill="none" stroke="#2e5c0a" stroke-width="15" stroke-dasharray="363 427" stroke-linecap="round" transform="rotate(-90 85 85)" id="ring-arc"/>
+          <text x="85" y="79" text-anchor="middle" font-size="32" fill="#162b06" font-weight="700" font-family="DM Sans" id="ring-pct">85%</text>
+          <text x="85" y="100" text-anchor="middle" font-size="13" fill="#6a9560" font-family="DM Sans">Zero Waste</text>
+        </svg>
+        <div class="ring-sub" id="ring-label">Our school is 85% zero waste today!</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="stat-orders">700</div><div class="stat-lbl">Meals ordered</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-plates">594</div><div class="stat-lbl">Clean plates</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-waste">24 kg</div><div class="stat-lbl">Waste saved</div></div>
+      </div>
+
+      <div class="sec-label" id="bar-chart-label">Waste reduction — this week</div>
+      <div class="bar-section" id="bar-chart">
+        <div class="bar-row-item"><span class="bar-day">Mon</span><div class="bar-bg"><div class="bar-fill" style="width:72%"></div></div><span class="bar-pct">72%</span><span class="bar-baht" id="b0">฿2,160</span></div>
+        <div class="bar-row-item"><span class="bar-day">Tue</span><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div><span class="bar-pct">80%</span><span class="bar-baht" id="b1">฿2,400</span></div>
+        <div class="bar-row-item"><span class="bar-day">Wed</span><div class="bar-bg"><div class="bar-fill" style="width:68%"></div></div><span class="bar-pct">68%</span><span class="bar-baht" id="b2">฿2,040</span></div>
+        <div class="bar-row-item"><span class="bar-day">Thu</span><div class="bar-bg"><div class="bar-fill" style="width:91%"></div></div><span class="bar-pct">91%</span><span class="bar-baht" id="b3">฿2,730</span></div>
+        <div class="bar-row-item"><span class="bar-day">Fri</span><div class="bar-bg"><div class="bar-fill" style="width:85%;background:#1a8c60;"></div></div><span class="bar-pct" style="color:#1a8c60;">85%</span><span class="bar-baht" id="b4">฿2,550</span></div>
+      </div>
+
+      <div class="impact-card">
+        <div class="impact-num" id="co2-num">15 kg CO₂ saved</div>
+        <div class="impact-desc" id="co2-desc">Today's reduction equals planting 3 trees or driving 60 km less. Every clean plate counts!</div>
+      </div>
+
+      <div class="sec-label">Food cost savings</div>
+      <div class="saving-row">
+        <div class="saving-card"><div class="saving-num" id="save-baht">฿11,880</div><div class="saving-lbl">Saved this week (฿)</div></div>
+        <div class="saving-card"><div class="saving-num" id="save-co2">75 kg</div><div class="saving-lbl">CO₂ reduced (kg)</div></div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+    <div class="tabs">
+      <button class="tab" onclick="goTo('s-home')"><i class="ti ti-home"></i><span>Home</span></button>
+      <button class="tab" onclick="goTo('s-nutrition')"><i class="ti ti-chart-donut"></i><span>Nutrition</span></button>
+      <button class="tab on" onclick="goTo('s-impact')"><i class="ti ti-leaf"></i><span>Impact</span></button>
+      <button class="tab" onclick="goTo('s-rewards')"><i class="ti ti-trophy"></i><span>Rewards</span></button>
+      <button class="tab" onclick="goTo('s-kitchen')"><i class="ti ti-tools-kitchen-2"></i><span>Kitchen</span></button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SCREEN: REWARDS ═══════════════════════════════ -->
+  <div id="s-rewards" class="screen">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sig"><span style="height:3px"></span><span style="height:5px"></span><span style="height:7px"></span><span style="height:9px"></span></div><i class="ti ti-wifi" style="font-size:14px;color:#111;"></i><div class="bat"><div class="bat-fill"></div></div></div></div>
+    <div class="sc">
+      <div class="ph"><div class="pg-title">Badges & Leaderboard</div><div class="pg-sub">This week's clean plate heroes</div></div>
+      <div style="padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;">
+        <div style="background:#fff;border-radius:18px;padding:13px 8px;border:.5px solid #7ac94a;text-align:center;">
+          <div style="font-size:28px;margin-bottom:5px;">🍽️</div><div style="font-size:10px;font-weight:700;color:#1e4a08;">Clean Plate Hunter</div><div style="font-size:9px;color:#6a9560;margin-top:2px;">7-day streak</div>
+        </div>
+        <div style="background:#fff;border-radius:18px;padding:13px 8px;border:.5px solid #7ac94a;text-align:center;">
+          <div style="font-size:28px;margin-bottom:5px;">🦸</div><div style="font-size:10px;font-weight:700;color:#1e4a08;">Earth Hero</div><div style="font-size:9px;color:#6a9560;margin-top:2px;">50 kg CO₂ saved</div>
+        </div>
+        <div style="background:#eeecff;border-radius:18px;padding:13px 8px;border:.5px solid #b8b0f0;text-align:center;">
+          <div style="font-size:28px;margin-bottom:5px;">🌱</div><div style="font-size:10px;font-weight:700;color:#3a30a0;">Green Starter</div><div style="font-size:9px;background:#eeecff;color:#3a30a0;font-weight:700;margin-top:4px;padding:2px 6px;border-radius:8px;display:inline-block;">Just unlocked!</div>
+        </div>
+        <div style="background:#fff;border-radius:18px;padding:13px 8px;border:.5px solid #cfe8b4;text-align:center;opacity:.4;">
+          <div style="font-size:28px;margin-bottom:5px;">⭐</div><div style="font-size:10px;font-weight:700;color:#1e4a08;">Legend</div><div style="font-size:9px;color:#6a9560;margin-top:2px;">30-day streak</div>
+        </div>
+        <div style="background:#fff;border-radius:18px;padding:13px 8px;border:.5px solid #cfe8b4;text-align:center;opacity:.4;">
+          <div style="font-size:28px;margin-bottom:5px;">🏅</div><div style="font-size:10px;font-weight:700;color:#1e4a08;">Eco Warrior</div><div style="font-size:9px;color:#6a9560;margin-top:2px;">100 kg CO₂</div>
+        </div>
+        <div style="background:#fff;border-radius:18px;padding:13px 8px;border:.5px solid #cfe8b4;text-align:center;opacity:.4;">
+          <div style="font-size:28px;margin-bottom:5px;">🏆</div><div style="font-size:10px;font-weight:700;color:#1e4a08;">Champion</div><div style="font-size:9px;color:#6a9560;margin-top:2px;">Class rank #1</div>
+        </div>
+      </div>
+      <div class="sec-label">Classroom leaderboard</div>
+      <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <div style="background:#fff;border-radius:15px;padding:11px 14px;display:flex;align-items:center;gap:10px;border:.5px solid #cfe8b4;"><span style="font-size:18px;width:26px;text-align:center;">🥇</span><div style="width:32px;height:32px;border-radius:50%;background:#faeeda;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#7a3d06;">P6</div><span style="flex:1;font-size:13px;color:#162b06;font-weight:500;">Class P6/2 North Star</span><span style="font-size:11px;font-weight:700;color:#2e5c0a;">14 days 🔥</span></div>
+        <div style="background:#fff;border-radius:15px;padding:11px 14px;display:flex;align-items:center;gap:10px;border:.5px solid #cfe8b4;"><span style="font-size:18px;width:26px;text-align:center;">🥈</span><div style="width:32px;height:32px;border-radius:50%;background:#dff0d4;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1e4a08;">P5</div><span style="flex:1;font-size:13px;color:#162b06;font-weight:500;">Class P5/1 Dawn</span><span style="font-size:11px;font-weight:700;color:#2e5c0a;">11 days</span></div>
+        <div style="background:#fff;border-radius:15px;padding:11px 14px;display:flex;align-items:center;gap:10px;border:.5px solid #cfe8b4;"><span style="font-size:18px;width:26px;text-align:center;">🥉</span><div style="width:32px;height:32px;border-radius:50%;background:#fce4d6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#712b13;">P4</div><span style="flex:1;font-size:13px;color:#162b06;font-weight:500;">Class P4/3 Rainbow</span><span style="font-size:11px;font-weight:700;color:#2e5c0a;">9 days</span></div>
+        <div style="background:#dff0d4;border-radius:15px;padding:11px 14px;display:flex;align-items:center;gap:10px;border:.5px solid #7ac94a;"><span style="font-size:18px;width:26px;text-align:center;">👤</span><div style="width:32px;height:32px;border-radius:50%;background:#2e5c0a;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#c0dd97;">Min</div><span style="flex:1;font-size:13px;color:#162b06;font-weight:700;">You (Class P5/1)</span><span style="font-size:11px;font-weight:700;color:#2e5c0a;">7 days 🌟</span></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab" onclick="goTo('s-home')"><i class="ti ti-home"></i><span>Home</span></button>
+      <button class="tab" onclick="goTo('s-nutrition')"><i class="ti ti-chart-donut"></i><span>Nutrition</span></button>
+      <button class="tab" onclick="goTo('s-impact')"><i class="ti ti-leaf"></i><span>Impact</span></button>
+      <button class="tab on" onclick="goTo('s-rewards')"><i class="ti ti-trophy"></i><span>Rewards</span></button>
+      <button class="tab" onclick="goTo('s-kitchen')"><i class="ti ti-tools-kitchen-2"></i><span>Kitchen</span></button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SCREEN: KITCHEN ═══════════════════════════════ -->
+  <div id="s-kitchen" class="screen">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sig"><span style="height:3px"></span><span style="height:5px"></span><span style="height:7px"></span><span style="height:9px"></span></div><i class="ti ti-wifi" style="font-size:14px;color:#111;"></i><div class="bat"><div class="bat-fill"></div></div></div></div>
+    <div class="sc">
+      <div class="ph"><div class="pg-title">Kitchen Prep</div><div class="pg-sub">Next week pre-orders &amp; materials</div></div>
+      <div class="kit-header-card">
+        <div class="kh-title">📋 Week of May 26 – 30, 2026</div>
+        <div class="kh-sub">Pre-order data finalised · 680 meals confirmed</div>
+      </div>
+
+      <div class="kit-week-nav">
+        <button class="nav-arr" onclick="kitWeek(-1)">‹</button>
+        <span id="kit-week-label">Next week (May 26 – 30)</span>
+        <button class="nav-arr" onclick="kitWeek(1)">›</button>
+      </div>
+
+      <div class="kit-day-tabs">
+        <div class="kit-day active" onclick="kitDay(this,0)"><div class="kd-name">MON</div><div class="kd-date">26</div></div>
+        <div class="kit-day" onclick="kitDay(this,1)"><div class="kd-name">TUE</div><div class="kd-date">27</div></div>
+        <div class="kit-day" onclick="kitDay(this,2)"><div class="kd-name">WED</div><div class="kd-date">28</div></div>
+        <div class="kit-day" onclick="kitDay(this,3)"><div class="kd-name">THU</div><div class="kd-date">29</div></div>
+        <div class="kit-day" onclick="kitDay(this,4)"><div class="kd-name">FRI</div><div class="kd-date">30</div></div>
+      </div>
+
+      <div class="sec-label">Order breakdown</div>
+      <div class="kt-wrap">
+        <div class="kt-h"><div class="kt-th">Menu</div><div class="kt-th">Small</div><div class="kt-th">Regular</div><div class="kt-th">Large</div></div>
+        <div class="kt-r" id="ktr-0"><div class="kt-td">Basil Pork Rice</div><div class="kt-td"><span class="kt-qty">38</span></div><div class="kt-td"><span class="kt-qty">172</span></div><div class="kt-td"><span class="kt-qty">70</span></div></div>
+        <div class="kt-r" id="ktr-1"><div class="kt-td">Stir-Fried Veg</div><div class="kt-td"><span class="kt-qty">25</span></div><div class="kt-td"><span class="kt-qty">130</span></div><div class="kt-td"><span class="kt-qty">45</span></div></div>
+        <div class="kt-r" id="ktr-2"><div class="kt-td">Tofu Clear Soup</div><div class="kt-td"><span class="kt-qty">55</span></div><div class="kt-td"><span class="kt-qty">90</span></div><div class="kt-td"><span class="kt-qty">20</span></div></div>
+        <div class="kt-r" id="ktr-3"><div class="kt-td">Fried Rice</div><div class="kt-td"><span class="kt-qty">14</span></div><div class="kt-td"><span class="kt-qty">88</span></div><div class="kt-td"><span class="kt-qty">33</span></div></div>
+        <div class="kt-tot"><div class="kt-tot-lbl">TOTAL</div><div class="kt-tot-lbl">132</div><div class="kt-tot-lbl">480</div><div class="kt-tot-lbl">168</div></div>
+      </div>
+
+      <div class="sec-label">Materials to prepare</div>
+      <div class="mat-list">
+        <div class="mat-item"><div><div class="mat-name">🐷 Pork (minced)</div><div class="mat-note">Basil Pork Rice — all portions</div></div><div style="text-align:right;"><div class="mat-qty">17.2 kg</div><div class="mat-note">≈ ฿1,720</div></div></div>
+        <div class="mat-item"><div><div class="mat-name">🍚 Jasmine Rice</div><div class="mat-note">All rice dishes combined</div></div><div style="text-align:right;"><div class="mat-qty">58 kg</div><div class="mat-note">≈ ฿1,044</div></div></div>
+        <div class="mat-item"><div><div class="mat-name">🥦 Mixed Vegetables</div><div class="mat-note">Stir-fry + soup garnish</div></div><div style="text-align:right;"><div class="mat-qty">20 kg</div><div class="mat-note">≈ ฿900</div></div></div>
+        <div class="mat-item"><div><div class="mat-name">🟨 Tofu (silken)</div><div class="mat-note">Clear soup</div></div><div style="text-align:right;"><div class="mat-qty">9.5 kg</div><div class="mat-note">≈ ฿570</div></div></div>
+        <div class="mat-item"><div><div class="mat-name">🫙 Broth / Stock</div><div class="mat-note">Soup base</div></div><div style="text-align:right;"><div class="mat-qty">38 L</div><div class="mat-note">≈ ฿380</div></div></div>
+        <div class="mat-item" style="background:#dff0d4;border-color:#7ac94a;"><div><div class="mat-name" style="color:#1e4a08;">💰 Total est. cost</div><div class="mat-note">Mon 26 May</div></div><div style="text-align:right;"><div class="mat-qty" style="font-size:18px;color:#1e4a08;">฿4,614</div></div></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab" onclick="goTo('s-home')"><i class="ti ti-home"></i><span>Home</span></button>
+      <button class="tab" onclick="goTo('s-nutrition')"><i class="ti ti-chart-donut"></i><span>Nutrition</span></button>
+      <button class="tab" onclick="goTo('s-impact')"><i class="ti ti-leaf"></i><span>Impact</span></button>
+      <button class="tab" onclick="goTo('s-rewards')"><i class="ti ti-trophy"></i><span>Rewards</span></button>
+      <button class="tab on" onclick="goTo('s-kitchen')"><i class="ti ti-tools-kitchen-2"></i><span>Kitchen</span></button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SCREEN: QR ═══════════════════════════════ -->
+  <div id="s-qr" class="screen" style="background:#fff;">
+    <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sig"><span style="height:3px"></span><span style="height:5px"></span><span style="height:7px"></span><span style="height:9px"></span></div><i class="ti ti-wifi" style="font-size:14px;color:#111;"></i><div class="bat"><div class="bat-fill"></div></div></div></div>
+    <div class="sc" style="background:#f4f9f0;">
+      <div class="qr-page">
+        <button class="back-btn" onclick="goTo('s-home')"><i class="ti ti-arrow-left" style="font-size:16px;"></i> Back to menu</button>
+        <div class="qr-ok">✅ Order confirmed!</div>
+        <div class="qr-food" id="qr-food-name">Basil Pork Rice</div>
+        <div style="font-size:12px;color:#6a9560;margin-bottom:16px;">Show this QR at the pickup counter</div>
+        <div class="qr-box">
+          <div class="qc qd"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div>
+          <div class="qc qd"></div><div class="qc ql"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div>
+          <div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div>
+          <div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div>
+          <div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div>
+          <div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div>
+          <div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div>
+          <div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc ql"></div><div class="qc qd"></div>
+          <div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div><div class="qc ql"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc qd"></div><div class="qc ql"></div>
+        </div>
+        <div class="order-sum">
+          <div class="sum-row"><span>Dish</span><span id="qr-dish">Basil Pork Rice</span></div>
+          <div class="sum-row"><span>Rice portion</span><span id="qr-rice">Regular</span></div>
+          <div class="sum-row"><span>Main portion</span><span id="qr-main">Large</span></div>
+          <div class="sum-row"><span>Student</span><span>Min T. · Class P5/1</span></div>
+          <div class="sum-row"><span>Order time</span><span>9:41 AM</span></div>
+        </div>
+        <div class="exp-badge">⏱ Expires 11:30 AM today</div>
+        <button class="sim-btn" onclick="goTo('s-postmeal')">Simulate: After Meal AI Scan →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SCREEN: POST-MEAL ═══════════════════════════════ -->
+  <div id="s-postmeal" class="screen">
+    <div class="sb"><span class="sb-time">12:15</span><div class="sb-icons"><div class="sig"><span style="height:3px"></span><span style="height:5px"></span><span style="height:7px"></span><span style="height:9px"></span></div><i class="ti ti-wifi" style="font-size:14px;color:#111;"></i><div class="bat"><div class="bat-fill"></div></div></div></div>
+    <div class="sc">
+      <div class="post-page">
+        <div style="font-size:13px;color:#2e5c0a;font-weight:800;margin-bottom:5px;">🤖 AI Scan Complete!</div>
+        <div style="font-size:22px;font-weight:700;color:#162b06;margin-bottom:3px;text-align:center;">Clean plate detected! 🎉</div>
+        <div style="font-size:12px;color:#6a9560;margin-bottom:12px;">Zero waste achieved for this meal</div>
+        <div class="lv-badge"><span class="lv-label">LEVEL</span><span class="lv-num">12</span></div>
+        <div style="width:100%;display:flex;justify-content:space-between;margin:5px 0 3px;"><span style="font-size:11px;color:#6a9560;font-weight:600;">XP Progress</span><span style="font-size:11px;color:#2e5c0a;font-weight:700;">2,340 / 3,000 XP</span></div>
+        <div class="xp-wrap"><div class="xp-fill" style="width:78%;"></div></div>
+        <div style="font-size:13px;color:#2e5c0a;font-weight:700;margin-bottom:10px;">+150 XP earned today!</div>
+        <div style="font-size:15px;font-weight:700;color:#162b06;align-self:flex-start;margin-bottom:10px;">New badges unlocked!</div>
+        <div class="nb-row">
+          <div class="nb"><div class="nb-icon">🍽️</div><div class="nb-lbl">Clean Plate Hunter</div><div class="nb-pill">7-day streak</div></div>
+          <div class="nb"><div class="nb-icon">🌱</div><div class="nb-lbl">Green Starter</div><div class="nb-pill">Just unlocked</div></div>
+        </div>
+        <div class="impact-mini">
+          <div style="font-size:13px;font-weight:700;color:#1e4a08;margin-bottom:4px;">Your impact today</div>
+          <div style="font-size:12px;color:#2e5c0a;line-height:1.6;">Your clean plate saved ~0.18 kg of food waste — equivalent to 0.45 kg CO₂ reduction. Keep it up!</div>
+        </div>
+        <button class="back-home" onclick="goTo('s-home')">🏠 Back to home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ PORTION MODAL ═══════════════════════════════ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modal-title">Basil Pork Rice</div>
+      <div class="modal-sub" id="modal-sub">420 kcal · Protein 28g</div>
+      <div class="p-label">Rice portion</div>
+      <div class="p-btns" id="rice-btns">
+        <button class="p-btn" onclick="selPortion('rice',0,this)"><div class="pb-main">Small</div><div class="pb-sub">Less carbs</div></button>
+        <button class="p-btn sel" onclick="selPortion('rice',1,this)"><div class="pb-main">Regular</div><div class="pb-sub">Just right</div></button>
+        <button class="p-btn" onclick="selPortion('rice',2,this)"><div class="pb-main">Large</div><div class="pb-sub">Very hungry</div></button>
+      </div>
+      <div class="p-label">Main dish portion</div>
+      <div class="p-btns" id="main-btns">
+        <button class="p-btn" onclick="selPortion('main',0,this)"><div class="pb-main">Small</div><div class="pb-sub">Light meal</div></button>
+        <button class="p-btn" onclick="selPortion('main',1,this)"><div class="pb-main">Regular</div><div class="pb-sub">Just right</div></button>
+        <button class="p-btn sel" onclick="selPortion('main',2,this)"><div class="pb-main">Large</div><div class="pb-sub">Extra hungry</div></button>
+      </div>
+      <button class="modal-confirm" onclick="confirmOrder()">✅ Confirm &amp; Get QR Code</button>
+    </div>
+  </div>
+
+  </div><!-- /screen-wrap -->
+  <div class="pill-bar"><div class="pill"></div></div>
+</div><!-- /device -->
+
+<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:345px;">
+  <div style="background:rgba(255,255,255,.75);border:1px solid #cfe8b4;border-radius:20px;padding:5px 13px;font-size:11px;color:#2e5c0a;font-weight:700;">7 screens</div>
+  <div style="background:rgba(255,255,255,.75);border:1px solid #cfe8b4;border-radius:20px;padding:5px 13px;font-size:11px;color:#2e5c0a;font-weight:700;">Parent PW: 1234</div>
+  <div style="background:rgba(255,255,255,.75);border:1px solid #cfe8b4;border-radius:20px;padding:5px 13px;font-size:11px;color:#2e5c0a;font-weight:700;">Tap menu to order</div>
+</div>
+
+<script>
+/* ── Navigation ── */
+var screenNames={
+  's-home':'Home — Select & Pre-order Menu',
+  's-nutrition':'AI Nutrition & Parent Mode',
+  's-impact':'Zero Waste Impact Dashboard',
+  's-rewards':'Badges & Classroom Leaderboard',
+  's-kitchen':'Kitchen — Next Week Prep',
+  's-qr':'QR Pickup Confirmation',
+  's-postmeal':'Post-Meal AI Scan Result'
+};
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  var el=document.getElementById(id);
+  if(el){el.classList.add('active');var sc=el.querySelector('.sc');if(sc)sc.scrollTop=0;}
+  document.getElementById('breadcrumb').textContent=screenNames[id]||id;
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* ── Week calendar ── */
+var orderedDays={'Mon':true,'Tue':true,'Thu':true};
+function selectDay(cell,day){
+  document.querySelectorAll('.day-cell').forEach(function(c){c.classList.remove('today');});
+  cell.classList.add('today');
+  document.getElementById('menu-day-label').textContent=day+"'s Menu";
+}
+
+/* ── Portion modal ── */
+var curFood='Basil Pork Rice', riceChoice='Regular', mainChoice='Large';
+function openModal(name,meta){
+  curFood=name;
+  document.getElementById('modal-title').textContent=name;
+  document.getElementById('modal-sub').textContent=meta;
+  riceChoice='Regular'; mainChoice='Large';
+  document.querySelectorAll('#rice-btns .p-btn').forEach(function(b,i){b.classList.toggle('sel',i===1);});
+  document.querySelectorAll('#main-btns .p-btn').forEach(function(b,i){b.classList.toggle('sel',i===2);});
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function selPortion(type,idx,btn){
+  var L=['Small','Regular','Large'];
+  var c=type==='rice'?'#rice-btns':'#main-btns';
+  document.querySelectorAll(c+' .p-btn').forEach(function(b){b.classList.remove('sel');});
+  btn.classList.add('sel');
+  if(type==='rice')riceChoice=L[idx]; else mainChoice=L[idx];
+}
+function confirmOrder(){
+  document.getElementById('qr-food-name').textContent=curFood;
+  document.getElementById('qr-dish').textContent=curFood;
+  document.getElementById('qr-rice').textContent=riceChoice;
+  document.getElementById('qr-main').textContent=mainChoice;
+  /* mark today as ordered */
+  var today=document.querySelector('.day-cell.today');
+  if(today&&!today.classList.contains('has-order')){
+    today.classList.add('has-order');
+    var dot=today.querySelector('.dc-empty');
+    if(dot){dot.className='dc-dot';}
+    var cnt=document.querySelectorAll('.day-cell.has-order').length;
+    document.getElementById('order-count').textContent=cnt+' / 5 days';
+  }
+  goTo('s-qr');
+}
+document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+
+/* ── Parent mode ── */
+var parentUnlocked=false;
+function onParentToggle(){
+  if(parentUnlocked){
+    /* lock again */
+    parentUnlocked=false;
+    var t=document.getElementById('parent-toggle');
+    t.classList.remove('on');
+    document.getElementById('parent-content').classList.remove('unlocked');
+    document.getElementById('parent-status-txt').textContent='Locked — requires password';
+    document.getElementById('pw-hint').style.display='block';
+  } else {
+    /* show password overlay */
+    document.getElementById('pw-field').value='';
+    document.getElementById('pw-err').textContent='';
+    document.getElementById('pw-overlay').classList.add('show');
+    setTimeout(function(){document.getElementById('pw-field').focus();},100);
+  }
+}
+function checkPw(){
+  var v=document.getElementById('pw-field').value.trim();
+  if(v==='1234'){
+    parentUnlocked=true;
+    document.getElementById('pw-overlay').classList.remove('show');
+    document.getElementById('parent-toggle').classList.add('on');
+    document.getElementById('parent-content').classList.add('unlocked');
+    document.getElementById('parent-status-txt').textContent='Unlocked — viewing Min\'s report';
+    document.getElementById('pw-hint').style.display='none';
+  } else {
+    document.getElementById('pw-err').textContent='Incorrect password. Try again.';
+    document.getElementById('pw-field').value='';
+    document.getElementById('pw-field').focus();
+  }
+}
+function cancelPw(){
+  document.getElementById('pw-overlay').classList.remove('show');
+}
+function clearPwErr(){document.getElementById('pw-err').textContent='';}
+document.getElementById('pw-field').addEventListener('keydown',function(e){if(e.key==='Enter')checkPw();});
+
+function removeAllergy(chip){chip.remove();}
+function addAllergy(){
+  var name=prompt('Add allergy (e.g. Gluten, Eggs):');
+  if(name&&name.trim()){
+    var chip=document.createElement('span');
+    chip.className='allergy-chip';
+    chip.textContent=name.trim()+' ✕';
+    chip.onclick=function(){this.remove();};
+    var addBtn=document.querySelector('.add-allergy-btn');
+    addBtn.parentNode.insertBefore(chip,addBtn);
+  }
+}
+
+/* ── Impact period toggle ── */
+var periodData={
+  day:{pct:'85%',arc:'363 427',label:"Our school is 85% zero waste today!",orders:'700',plates:'594',waste:'24 kg',barLabel:'Waste reduction — today (by session)',bars:[['Breakfast','60%','฿480'],['Lunch','85%','฿680'],['Snack','72%','฿216']],co2:'15 kg CO₂ saved',co2desc:'Today\'s reduction equals planting 3 trees or driving 60 km less.',savBaht:'฿1,376',savCo2:'15 kg'},
+  week:{pct:'79%',arc:'337 427',label:"This week we averaged 79% zero waste!",orders:'3,500',plates:'2,765',waste:'118 kg',barLabel:'Waste reduction — this week',bars:[['Mon','72%','฿2,160'],['Tue','80%','฿2,400'],['Wed','68%','฿2,040'],['Thu','91%','฿2,730'],['Fri','85%','฿2,550']],co2:'75 kg CO₂ saved',co2desc:'This week\'s reduction equals planting 15 trees!',savBaht:'฿11,880',savCo2:'75 kg'},
+  month:{pct:'76%',arc:'324 427',label:"This month: 76% average zero waste!",orders:'14,000',plates:'10,640',waste:'472 kg',barLabel:'Waste reduction — this month (by week)',bars:[['Wk1','71%','฿9,804'],['Wk2','79%','฿10,902'],['Wk3','74%','฿10,212'],['Wk4','80%','฿11,040']],co2:'295 kg CO₂ saved',co2desc:'Monthly reduction equals 59 trees planted!',savBaht:'฿41,958',savCo2:'295 kg'}
+};
+function setPeriod(p){
+  ['day','week','month'].forEach(function(k){document.getElementById('p-'+k).classList.remove('on');});
+  document.getElementById('p-'+p).classList.add('on');
+  var d=periodData[p];
+  document.getElementById('ring-pct').textContent=d.pct;
+  document.getElementById('ring-arc').setAttribute('stroke-dasharray',d.arc);
+  document.getElementById('ring-label').textContent=d.label;
+  document.getElementById('stat-orders').textContent=d.orders;
+  document.getElementById('stat-plates').textContent=d.plates;
+  document.getElementById('stat-waste').textContent=d.waste;
+  document.getElementById('bar-chart-label').textContent=d.barLabel;
+  document.getElementById('co2-num').textContent=d.co2;
+  document.getElementById('co2-desc').textContent=d.co2desc;
+  document.getElementById('save-baht').textContent=d.savBaht;
+  document.getElementById('save-co2').textContent=d.savCo2;
+  var bc=document.getElementById('bar-chart');
+  var rows=bc.querySelectorAll('.bar-row-item');
+  rows.forEach(function(r){r.style.display='none';});
+  d.bars.forEach(function(b,i){
+    if(rows[i]){
+      rows[i].style.display='flex';
+      rows[i].querySelector('.bar-day').textContent=b[0];
+      var pct=parseInt(b[1]);
+      rows[i].querySelector('.bar-fill').style.width=b[1];
+      rows[i].querySelector('.bar-fill').style.background=pct>=85?'#1a8c60':'#2e5c0a';
+      rows[i].querySelector('.bar-pct').textContent=b[1];
+      rows[i].querySelector('.bar-pct').style.color=pct>=85?'#1a8c60':'#1e4a08';
+      rows[i].querySelector('.bar-baht').textContent=b[2];
+    }
+  });
+}
+
+/* ── Kitchen day tabs ── */
+var kitWeekOffset=0;
+var kitWeekLabels=['Current week (May 19–23)','Next week (May 26–30)','Week of Jun 2–6','Week of Jun 9–13'];
+function kitWeek(dir){
+  kitWeekOffset=Math.max(0,Math.min(kitWeekLabels.length-1,kitWeekOffset+dir));
+  document.getElementById('kit-week-label').textContent=kitWeekLabels[kitWeekOffset];
+}
+function kitDay(el,idx){
+  document.querySelectorAll('.kit-day').forEach(function(d){d.classList.remove('active');});
+  el.classList.add('active');
+}
+
+/* init */
+document.getElementById('breadcrumb').textContent=screenNames['s-home'];
+</script>
+</body>
+</html>
